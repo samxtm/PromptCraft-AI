@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PromptCraft AI — Turn Your Ideas Into Powerful Prompts</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <!-- Top Header -->
+        <header class="app-header">
+            <div class="container header-inner">
+                <div class="brand">
+                    <div class="brand-logo" aria-hidden="true">
+                        <i data-lucide="sparkles"></i>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-name">PromptCraft AI</span>
+                        <span class="brand-tagline">Turn your ideas into powerful AI prompts.</span>
+                    </div>
+                </div>
+
+                <nav class="header-actions" aria-label="Primary actions">
+                    <!-- Auth: shown when logged OUT -->
+                    <div id="authGuestActions">
+                        <button type="button" id="loginBtn" class="btn btn-secondary">
+                            <i data-lucide="log-in"></i>
+                            <span>Login</span>
+                        </button>
+                        <button type="button" id="registerBtn" class="btn btn-primary btn-sm">
+                            <i data-lucide="user-plus"></i>
+                            <span>Sign Up</span>
+                        </button>
+                    </div>
+
+                    <!-- Auth: shown when logged IN -->
+                    <div id="authUserActions" class="hidden">
+                        <button type="button" id="historyBtn" class="btn btn-secondary" aria-haspopup="dialog"
+                            aria-controls="historyModal">
+                            <i data-lucide="history"></i>
+                            <span>History</span>
+                            <span id="historyBadge" class="badge hidden">0</span>
+                        </button>
+                        <div class="user-menu-wrapper">
+                            <button type="button" id="userMenuBtn" class="btn btn-ghost user-menu-btn">
+                                <span id="userAvatar" class="user-avatar"></span>
+                                <span id="userName" class="user-name"></span>
+                                <i data-lucide="chevron-down" class="user-chevron"></i>
+                            </button>
+                            <div id="userDropdown" class="user-dropdown hidden">
+                                <div class="dropdown-header">
+                                    <span id="dropdownName" class="dropdown-name"></span>
+                                    <span id="dropdownEmail" class="dropdown-email"></span>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <button type="button" id="logoutBtn" class="dropdown-item">
+                                    <i data-lucide="log-out"></i>
+                                    <span>Log Out</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" id="clearAllBtn" class="btn btn-ghost" title="Clear input and result">
+                        <i data-lucide="rotate-ccw"></i>
+                        <span>Clear</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="container main-content">
+            <!-- Hero Section -->
+            <section class="hero">
+                <h1 class="hero-title">Turn Your Ideas Into Powerful Prompts</h1>
+                <p class="hero-subtitle">
+                    Describe what you want. Let AI transform your idea into a detailed, professional prompt.
+                </p>
+            </section>
+
+            <!-- Input Card -->
+            <section class="card input-card" aria-labelledby="ideaLabel">
+                <div class="input-header">
+                    <label for="ideaInput" id="ideaLabel" class="input-label">
+                        What do you want to create?
+                    </label>
+                    <span id="charCount" class="char-count" aria-live="polite">0 / 4000</span>
+                </div>
+
+                <textarea id="ideaInput" class="idea-textarea" rows="4" maxlength="4000"
+                    placeholder="Example: Create a modern portfolio website for a software developer with a dark theme, project showcase, contact form and responsive design..."></textarea>
+
+                <div class="input-footer">
+                    <p class="input-hint">
+                        Supports websites, apps, marketing copy, image/video prompts, research, DevOps &amp; more.
+                    </p>
+                    <button type="button" id="generateBtn" class="btn btn-primary" disabled>
+                        <i data-lucide="sparkles" class="btn-icon-default"></i>
+                        <span class="spinner hidden" aria-hidden="true"></span>
+                        <span id="generateBtnText">Generate Prompt</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Error Alert Banner -->
+            <div id="errorAlert" class="error-banner hidden" role="alert">
+                <i data-lucide="alert-circle"></i>
+                <span id="errorMessage">Something went wrong.</span>
+            </div>
+
+            <!-- Loading State Card -->
+            <section id="loadingCard" class="card loading-card hidden" aria-live="polite">
+                <div class="loading-spinner-lg" aria-hidden="true"></div>
+                <h2 class="loading-title">Crafting your prompt...</h2>
+                <p class="loading-subtitle">Structuring context, constraints, and actionable instructions.</p>
+            </section>
+
+            <!-- Empty State Before First Generation -->
+            <section id="emptyResultState" class="empty-state-card">
+                <div class="empty-icon">
+                    <i data-lucide="wand-2"></i>
+                </div>
+                <h3>Ready when you are</h3>
+                <p>Enter a rough idea above and click <strong>Generate Prompt</strong> to build a structured,
+                    ready-to-use prompt.</p>
+            </section>
+
+            <!-- Generated Prompt Result Card -->
+            <section id="resultCard" class="card result-card hidden" aria-labelledby="resultHeading">
+                <div class="result-header">
+                    <div class="result-title-group">
+                        <h2 id="resultHeading" class="result-title">Your Generated Prompt</h2>
+                        <span class="status-pill">
+                            <i data-lucide="check-circle-2"></i>
+                            <span>Ready to use</span>
+                        </span>
+                    </div>
+
+                    <div class="result-actions">
+                        <button type="button" id="copyBtn" class="btn btn-secondary">
+                            <i data-lucide="copy"></i>
+                            <span id="copyBtnText">Copy</span>
+                        </button>
+                        <button type="button" id="regenerateBtn" class="btn btn-secondary">
+                            <i data-lucide="refresh-cw"></i>
+                            <span>Regenerate</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="prompt-output-wrapper">
+                    <pre id="promptOutput" class="prompt-output"></pre>
+                </div>
+            </section>
+        </main>
+
+        <!-- History Modal / Side Panel -->
+        <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+            aria-labelledby="historyModalTitle">
+            <div class="modal-panel">
+                <div class="modal-header">
+                    <div class="modal-title-wrap">
+                        <i data-lucide="history"></i>
+                        <h2 id="historyModalTitle">Prompt History</h2>
+                    </div>
+                    <div class="modal-header-actions">
+                        <button type="button" id="clearHistoryBtn" class="btn btn-danger-ghost hidden">
+                            <i data-lucide="trash-2"></i>
+                            <span>Clear All</span>
+                        </button>
+                        <button type="button" id="closeHistoryBtn" class="icon-btn" aria-label="Close history">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="historyBody" class="modal-body">
+                    <!-- Populated dynamically by app.js -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth Modal (Login / Register) -->
+        <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+            aria-labelledby="authModalTitle">
+            <div class="modal-panel auth-modal-panel">
+                <div class="modal-header">
+                    <div class="modal-title-wrap">
+                        <i data-lucide="shield"></i>
+                        <h2 id="authModalTitle">Log In</h2>
+                    </div>
+                    <div class="modal-header-actions">
+                        <button type="button" id="closeAuthBtn" class="icon-btn" aria-label="Close auth">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modal-body auth-modal-body">
+                    <!-- Auth error message -->
+                    <div id="authError" class="auth-error hidden" role="alert">
+                        <i data-lucide="alert-circle"></i>
+                        <span id="authErrorMessage"></span>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="loginForm" class="auth-form" novalidate>
+                        <div class="form-group">
+                            <label for="loginEmail">Email</label>
+                            <input type="email" id="loginEmail" class="form-input" placeholder="you@example.com"
+                                required autocomplete="email" />
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" class="form-input"
+                                placeholder="Enter your password" required minlength="6"
+                                autocomplete="current-password" />
+                        </div>
+                        <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-full">
+                            <span class="spinner hidden" aria-hidden="true"></span>
+                            <span id="loginSubmitText">Log In</span>
+                        </button>
+                    </form>
+
+                    <!-- Register Form (hidden by default) -->
+                    <form id="registerForm" class="auth-form hidden" novalidate>
+                        <div class="form-group">
+                            <label for="registerName">Name</label>
+                            <input type="text" id="registerName" class="form-input" placeholder="Your name" required
+                                maxlength="50" autocomplete="name" />
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">Email</label>
+                            <input type="email" id="registerEmail" class="form-input" placeholder="you@example.com"
+                                required autocomplete="email" />
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPassword">Password</label>
+                            <input type="password" id="registerPassword" class="form-input"
+                                placeholder="Min. 6 characters" required minlength="6"
+                                autocomplete="new-password" />
+                        </div>
+                        <button type="submit" id="registerSubmitBtn" class="btn btn-primary btn-full">
+                            <span class="spinner hidden" aria-hidden="true"></span>
+                            <span id="registerSubmitText">Create Account</span>
+                        </button>
+                    </form>
+
+                    <!-- Toggle between login/register -->
+                    <div class="auth-toggle">
+                        <span id="authToggleText">Don't have an account?</span>
+                        <button type="button" id="authToggleBtn" class="btn-link">Sign Up</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+
+</html>
